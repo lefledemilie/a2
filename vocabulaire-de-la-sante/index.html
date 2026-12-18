@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le vocabulaire de la santé — A2</title>
+<style>
+:root{
+  --bg:#f4f7f6; --card:#ffffff; --ink:#132020; --muted:#5d7270;
+  --accent:#0f766e; --accent-soft:#d8efe9; --accent-dark:#0b5a54;
+  --ok:#157f3d; --ok-soft:#e2f5e7; --no:#b4232a; --no-soft:#fdeaea;
+  --line:#dfe8e6; --shadow:0 6px 22px rgba(15,70,65,.09);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.5;padding:16px}
+.wrap{max-width:720px;margin:0 auto}
+header{text-align:center;margin-bottom:14px}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--muted);font-size:.92rem;margin:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.label{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+  font-weight:700;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;
+  padding:7px 13px;font-size:.88rem;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-dark);font-weight:600}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 6px;
+  cursor:pointer;font-size:.92rem;font-family:inherit;color:var(--muted);font-weight:600}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.stage{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:14px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent-dark);border-radius:999px;
+  padding:3px 12px;font-size:.78rem;font-weight:700}
+.word{font-size:2rem;font-weight:700;margin:0;word-break:break-word}
+.trad{font-size:1.1rem;margin:0}
+.trad b{color:var(--accent-dark)}
+.ex{font-style:italic;color:var(--muted);margin:0;font-size:.98rem}
+.btn{border:none;border-radius:12px;padding:12px 18px;font-size:.98rem;font-weight:600;
+  cursor:pointer;font-family:inherit;background:var(--accent);color:#fff}
+.btn.ghost{background:#fff;color:var(--accent-dark);border:1.5px solid var(--accent)}
+.btn.grey{background:#fff;color:var(--muted);border:1.5px solid var(--line)}
+.btn.ok{background:var(--ok)}
+.btn.no{background:var(--no)}
+.btn:active{transform:translateY(1px)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.sound{width:54px;height:54px;border-radius:50%;border:1.5px solid var(--accent);background:#fff;
+  font-size:1.4rem;cursor:pointer;line-height:1}
+.sound.big{width:96px;height:96px;font-size:2.4rem;background:var(--accent);border-color:var(--accent)}
+.boxes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.boxes .sp{width:14px}
+.boxes .fix{font-size:1.5rem;font-weight:700;padding:6px 2px}
+.boxes input{width:40px;height:50px;text-align:center;font-size:1.35rem;font-weight:700;
+  border:1.5px solid var(--line);border-radius:9px;font-family:inherit;background:#fff;color:var(--ink)}
+.boxes input:focus{outline:none;border-color:var(--accent);background:var(--accent-soft)}
+.typed{width:100%;max-width:420px;padding:13px;font-size:1.15rem;text-align:center;border-radius:12px;
+  border:1.5px solid var(--line);font-family:inherit}
+.typed:focus{outline:none;border-color:var(--accent)}
+.fb{font-weight:700;border-radius:12px;padding:10px 14px;margin:0}
+.fb.good{background:var(--ok-soft);color:var(--ok)}
+.fb.bad{background:var(--no-soft);color:var(--no)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-size:.86rem;color:var(--muted);margin-top:10px}
+.prog{height:7px;background:var(--line);border-radius:99px;overflow:hidden;flex:1}
+.prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+footer{text-align:center;color:var(--muted);font-size:.78rem;margin:18px 0 6px}
+footer a{color:var(--muted)}
+@media(max-width:480px){.word{font-size:1.6rem}.tab{font-size:.8rem}.boxes input{width:33px;height:44px;font-size:1.1rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>🩺 Le vocabulaire de la santé</h1>
+  <p class="sub">Niveau A2 &middot; cartes, lettres manquantes et dictée</p>
+</header>
+
+<div class="panel">
+  <p class="label">1. Je choisis mon vocabulaire</p>
+  <div class="chips" id="cats"></div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" data-mode="flash">🃏 Cartes</button>
+  <button class="tab" data-mode="lettres">✏️ Lettres</button>
+  <button class="tab" data-mode="ecoute">🎧 Dictée</button>
+</div>
+
+<div class="panel">
+  <div class="stage" id="stage"></div>
+  <div class="bar">
+    <span id="count">0 / 0</span>
+    <span class="prog"><i id="progbar"></i></span>
+    <span id="score">✅ 0 &nbsp; ❌ 0</span>
+  </div>
+</div>
+
+<div class="row">
+  <button class="btn grey" id="shuffle">🔀 Mélanger</button>
+  <button class="btn grey" id="reset">↺ Recommencer</button>
+</div>
+
+<footer>
+  Vocabulaire d'après la liste « la santé » des Zexperts FLE &middot;
+  le son fonctionne avec Chrome, Edge ou Safari.
+</footer>
+</div>
+
+<script>
+const CATS = {
+  corps:  "🧍 Le corps",
+  sympt:  "🤒 Les symptômes",
+  trait:  "💊 Le traitement",
+  verbes: "🤕 Les accidents",
+  sante:  "🏥 Le système de santé"
+};
+
+const DATA = [
+  {c:"corps",fr:"la tête",es:"la cabeza",ca:"el cap"},
+  {c:"corps",fr:"les cheveux",es:"el pelo",ca:"els cabells"},
+  {c:"corps",fr:"la peau",es:"la piel",ca:"la pell"},
+  {c:"corps",fr:"les yeux",es:"los ojos",ca:"els ulls"},
+  {c:"corps",fr:"les oreilles",es:"las orejas",ca:"les orelles"},
+  {c:"corps",fr:"le nez",es:"la nariz",ca:"el nas"},
+  {c:"corps",fr:"les joues",es:"las mejillas",ca:"les galtes"},
+  {c:"corps",fr:"la bouche",es:"la boca",ca:"la boca"},
+  {c:"corps",fr:"les lèvres",es:"los labios",ca:"els llavis"},
+  {c:"corps",fr:"les dents",es:"los dientes",ca:"les dents"},
+  {c:"corps",fr:"la langue",es:"la lengua",ca:"la llengua"},
+  {c:"corps",fr:"le menton",es:"la barbilla",ca:"la barbeta"},
+  {c:"corps",fr:"le front",es:"la frente",ca:"el front"},
+  {c:"corps",fr:"le cou",es:"el cuello",ca:"el coll"},
+  {c:"corps",fr:"les épaules",es:"los hombros",ca:"les espatlles"},
+  {c:"corps",fr:"le bras",es:"el brazo",ca:"el braç"},
+  {c:"corps",fr:"le coude",es:"el codo",ca:"el colze"},
+  {c:"corps",fr:"le poignet",es:"la muñeca",ca:"el canell"},
+  {c:"corps",fr:"la main",es:"la mano",ca:"la mà"},
+  {c:"corps",fr:"le doigt",es:"el dedo",ca:"el dit"},
+  {c:"corps",fr:"la poitrine",es:"el pecho",ca:"el pit"},
+  {c:"corps",fr:"le dos",es:"la espalda",ca:"l'esquena"},
+  {c:"corps",fr:"la colonne vertébrale",es:"la columna vertebral",ca:"la columna vertebral"},
+  {c:"corps",fr:"les fesses",es:"el trasero",ca:"les natges"},
+  {c:"corps",fr:"le ventre",es:"la barriga",ca:"la panxa"},
+  {c:"corps",fr:"la jambe",es:"la pierna",ca:"la cama"},
+  {c:"corps",fr:"la cuisse",es:"el muslo",ca:"la cuixa"},
+  {c:"corps",fr:"le genou",es:"la rodilla",ca:"el genoll"},
+  {c:"corps",fr:"le pied",es:"el pie",ca:"el peu"},
+  {c:"corps",fr:"l'orteil",es:"el dedo del pie",ca:"el dit del peu"},
+  {c:"corps",fr:"le talon",es:"el talón",ca:"el taló"},
+  {c:"corps",fr:"la cheville",es:"el tobillo",ca:"el turmell"},
+  {c:"corps",fr:"les muscles",es:"los músculos",ca:"els músculs"},
+  {c:"corps",fr:"le cœur",es:"el corazón",ca:"el cor"},
+  {c:"corps",fr:"les poumons",es:"los pulmones",ca:"els pulmons"},
+  {c:"corps",fr:"l'estomac",es:"el estómago",ca:"l'estómac"},
+  {c:"corps",fr:"le foie",es:"el hígado",ca:"el fetge"},
+  {c:"corps",fr:"le cerveau",es:"el cerebro",ca:"el cervell"},
+
+  {c:"sympt",fr:"avoir mal à…",q:"avoir mal à la tête",es:"tener dolor de…",ca:"tenir mal a…",ex:"J'ai mal à la gorge depuis hier."},
+  {c:"sympt",fr:"avoir des maux de tête",es:"tener dolor de cabeza",ca:"tenir mal de cap",ex:"Elle avait souvent des maux de tête."},
+  {c:"sympt",fr:"avoir une douleur",es:"tener un dolor",ca:"tenir un dolor",ex:"J'avais une douleur dans le dos."},
+  {c:"sympt",fr:"se sentir mal",es:"sentirse mal",ca:"sentir-se malament",ex:"Je me sentais très mal, alors je suis rentrée."},
+  {c:"sympt",fr:"avoir de la fièvre",es:"tener fiebre",ca:"tenir febre",ex:"J'avais 39 de fièvre."},
+  {c:"sympt",fr:"avoir froid",es:"tener frío",ca:"tenir fred",ex:"J'avais froid et je tremblais."},
+  {c:"sympt",fr:"avoir chaud",es:"tener calor",ca:"tenir calor"},
+  {c:"sympt",fr:"éternuer",es:"estornudar",ca:"esternudar",ex:"Il éternuait toutes les cinq minutes."},
+  {c:"sympt",fr:"avoir le nez qui coule",es:"tener mocos",ca:"tenir el nas que raja"},
+  {c:"sympt",fr:"être enrhumé(e)",q:"être enrhumé",es:"estar resfriado(a)",ca:"estar refredat(da)",ex:"J'étais enrhumée toute la semaine."},
+  {c:"sympt",fr:"avoir un rhume",es:"tener un resfriado",ca:"tenir un refredat"},
+  {c:"sympt",fr:"tousser",es:"toser",ca:"tossir",ex:"Je toussais beaucoup la nuit."},
+  {c:"sympt",fr:"avoir de la toux",es:"tener tos",ca:"tenir tos"},
+  {c:"sympt",fr:"avoir des courbatures",es:"tener agujetas",ca:"tenir agulletes"},
+  {c:"sympt",fr:"avoir des frissons",es:"tener escalofríos",ca:"tenir calfreds"},
+  {c:"sympt",fr:"avoir des vertiges",es:"tener mareos",ca:"tenir vertigen"},
+  {c:"sympt",fr:"avoir des nausées",es:"tener náuseas",ca:"tenir nàusees"},
+  {c:"sympt",fr:"avoir envie de vomir",es:"tener ganas de vomitar",ca:"tenir ganes de vomitar"},
+  {c:"sympt",fr:"faire un malaise",es:"sufrir un desmayo",ca:"patir un desmai",ex:"Elle a fait un malaise dans le bus."},
+  {c:"sympt",fr:"être gonflé(e)",q:"être gonflé",es:"estar hinchado(a)",ca:"estar inflat(da)",ex:"Ma cheville était très gonflée."},
+  {c:"sympt",fr:"avoir des boutons",es:"tener granos",ca:"tenir grans"},
+  {c:"sympt",fr:"se gratter",es:"rascarse",ca:"gratar-se",ex:"Il se grattait le bras tout le temps."},
+  {c:"sympt",fr:"saigner",es:"sangrar",ca:"sagnar",ex:"Mon nez a saigné pendant dix minutes."},
+
+  {c:"trait",fr:"soigner",es:"curar, atender",ca:"curar, atendre",ex:"C'est une infirmière qui m'a soignée."},
+  {c:"trait",fr:"guérir",es:"curarse, sanar",ca:"curar-se, guarir",ex:"J'ai guéri en une semaine."},
+  {c:"trait",fr:"des médicaments",es:"medicamentos",ca:"medicaments"},
+  {c:"trait",fr:"du sirop",es:"jarabe",ca:"xarop",ex:"Le médecin m'a prescrit du sirop."},
+  {c:"trait",fr:"des comprimés",es:"pastillas, comprimidos",ca:"comprimits"},
+  {c:"trait",fr:"des antibiotiques",es:"antibióticos",ca:"antibiòtics",ex:"J'ai pris des antibiotiques pendant huit jours."},
+  {c:"trait",fr:"des gouttes",es:"gotas",ca:"gotes"},
+  {c:"trait",fr:"de la crème",es:"crema, pomada",ca:"crema, pomada"},
+  {c:"trait",fr:"un vaccin",es:"una vacuna",ca:"una vacuna"},
+  {c:"trait",fr:"se faire vacciner",es:"vacunarse",ca:"vacunar-se"},
+  {c:"trait",fr:"un pansement",es:"una tirita",ca:"una tireta"},
+  {c:"trait",fr:"un plâtre",es:"una escayola",ca:"un guix",ex:"J'ai eu un plâtre pendant un mois."},
+  {c:"trait",fr:"une analyse",es:"un análisis",ca:"una anàlisi"},
+  {c:"trait",fr:"une prise de sang",es:"un análisis de sangre",ca:"una anàlisi de sang"},
+  {c:"trait",fr:"une échographie",es:"una ecografía",ca:"una ecografia"},
+  {c:"trait",fr:"une radio",es:"una radiografía",ca:"una radiografia",ex:"On m'a fait une radio du genou."},
+  {c:"trait",fr:"examiner",es:"examinar, explorar",ca:"examinar, explorar"},
+  {c:"trait",fr:"se faire opérer",es:"operarse",ca:"operar-se",ex:"Il s'est fait opérer du genou."},
+
+  {c:"verbes",fr:"se casser le bras",es:"romperse el brazo",ca:"trencar-se el braç",ex:"Je me suis cassé le bras en tombant."},
+  {c:"verbes",fr:"se blesser",es:"lesionarse, hacerse daño",ca:"fer-se mal",ex:"Je me suis blessée au travail."},
+  {c:"verbes",fr:"se couper",es:"cortarse",ca:"tallar-se",ex:"Je me suis coupé le doigt."},
+  {c:"verbes",fr:"se brûler",es:"quemarse",ca:"cremar-se",ex:"Elle s'est brûlé la main."},
+  {c:"verbes",fr:"se tordre la cheville",es:"torcerse el tobillo",ca:"tòrcer-se el turmell"},
+  {c:"verbes",fr:"tomber",es:"caerse",ca:"caure",ex:"Je suis tombé de vélo."},
+  {c:"verbes",fr:"glisser",es:"resbalar",ca:"relliscar",ex:"J'ai glissé sur le sol mouillé."},
+  {c:"verbes",fr:"avoir la grippe",es:"tener la gripe",ca:"tenir la grip"},
+  {c:"verbes",fr:"être allergique à…",q:"être allergique",es:"ser alérgico(a) a…",ca:"ser al·lèrgic(a) a…"},
+
+  {c:"sante",fr:"un hôpital",es:"un hospital",ca:"un hospital"},
+  {c:"sante",fr:"une clinique",es:"una clínica",ca:"una clínica"},
+  {c:"sante",fr:"les urgences",es:"las urgencias",ca:"les urgències",ex:"On est allés aux urgences à minuit."},
+  {c:"sante",fr:"une consultation",es:"una consulta",ca:"una consulta"},
+  {c:"sante",fr:"une ordonnance",es:"una receta",ca:"una recepta",ex:"Le médecin m'a donné une ordonnance."},
+  {c:"sante",fr:"un certificat médical",es:"un certificado médico",ca:"un certificat mèdic"},
+  {c:"sante",fr:"un arrêt maladie",es:"una baja médica",ca:"una baixa mèdica"},
+  {c:"sante",fr:"un(e) médecin",q:"un médecin",es:"un médico / una médica",ca:"un metge / una metgessa"},
+  {c:"sante",fr:"un(e) infirmier(-ière)",q:"un infirmier",es:"un enfermero / una enfermera",ca:"un infermer / una infermera"},
+  {c:"sante",fr:"un(e) aide-soignant(e)",q:"un aide-soignant",es:"un auxiliar de enfermería",ca:"un auxiliar d'infermeria"},
+  {c:"sante",fr:"un(e) pharmacien(ne)",q:"un pharmacien",es:"un farmacéutico",ca:"un farmacèutic"},
+  {c:"sante",fr:"un(e) dentiste",q:"un dentiste",es:"un dentista",ca:"un dentista"},
+  {c:"sante",fr:"un(e) radiologue",q:"un radiologue",es:"un radiólogo",ca:"un radiòleg"},
+  {c:"sante",fr:"un(e) chirurgien(ne)",q:"un chirurgien",es:"un cirujano",ca:"un cirurgià"},
+  {c:"sante",fr:"un(e) pédiatre",q:"un pédiatre",es:"un pediatra",ca:"un pediatre"},
+  {c:"sante",fr:"un(e) cardiologue",q:"un cardiologue",es:"un cardiólogo",ca:"un cardiòleg"},
+  {c:"sante",fr:"un(e) dermatologue",q:"un dermatologue",es:"un dermatólogo",ca:"un dermatòleg"},
+  {c:"sante",fr:"un(e) gynécologue",q:"un gynécologue",es:"un ginecólogo",ca:"un ginecòleg"},
+  {c:"sante",fr:"une sage-femme",es:"una matrona",ca:"una llevadora"}
+];
+
+DATA.forEach(w => { if(!w.q) w.q = w.fr.split("/")[0].replace(/…/g,"").trim(); });
+
+/* ---------- état ---------- */
+const stage = document.getElementById("stage");
+const elCount = document.getElementById("count");
+const elScore = document.getElementById("score");
+const elProg  = document.getElementById("progbar");
+let active = new Set(Object.keys(CATS));
+let mode = "flash";
+let pool = [], idx = 0, good = 0, bad = 0;
+
+/* ---------- audio ---------- */
+let voice = null;
+function pickVoice(){
+  const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  voice = vs.find(v => /fr[-_]FR/i.test(v.lang)) || vs.find(v => /^fr/i.test(v.lang)) || null;
+}
+if(window.speechSynthesis){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(text){
+  if(!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "fr-FR"; u.rate = .85; if(voice) u.voice = voice;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- outils ---------- */
+const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const strip = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")
+                    .replace(/[’']/g,"'").replace(/œ/g,"oe").replace(/\s+/g," ").trim();
+const exact = s => s.replace(/[’]/g,"'").replace(/\s+/g," ").trim().toLowerCase();
+
+function build(){
+  pool = shuffle(DATA.filter(w => active.has(w.c)));
+  idx = 0; good = 0; bad = 0;
+  render();
+}
+function refreshBar(){
+  elCount.textContent = Math.min(idx+1, pool.length) + " / " + pool.length;
+  elScore.textContent = "✅ " + good + "   ❌ " + bad;
+  elProg.style.width = pool.length ? (idx / pool.length * 100) + "%" : "0%";
+}
+function next(){ idx++; render(); }
+function el(tag, cls, html){
+  const n = document.createElement(tag);
+  if(cls) n.className = cls;
+  if(html !== undefined) n.innerHTML = html;
+  return n;
+}
+function soundBtn(text, big){
+  const b = el("button", "sound" + (big ? " big" : ""), big ? "🔊" : "🔊");
+  b.title = "Écouter";
+  b.onclick = () => say(text);
+  return b;
+}
+
+/* ---------- rendu ---------- */
+function render(){
+  stage.innerHTML = "";
+  refreshBar();
+  if(!pool.length){
+    stage.append(el("p","trad","Choisissez au moins une catégorie 👆"));
+    return;
+  }
+  if(idx >= pool.length){ done(); return; }
+  const w = pool[idx];
+  if(mode === "flash") flash(w);
+  else if(mode === "lettres") lettres(w);
+  else ecoute(w);
+}
+
+function done(){
+  elProg.style.width = "100%";
+  elCount.textContent = pool.length + " / " + pool.length;
+  stage.append(el("p","word","🎉 Terminé !"));
+  stage.append(el("p","trad","Résultat : <b>" + good + "</b> bonnes réponses sur " + (good+bad) + "."));
+  const again = el("button","btn","↺ Recommencer");
+  again.onclick = build;
+  stage.append(again);
+}
+
+/* --- cartes --- */
+function flash(w){
+  stage.append(el("span","badge",CATS[w.c]));
+  stage.append(el("p","word",w.fr));
+  stage.append(soundBtn(w.q));
+  const btn = el("button","btn ghost","🔄 Retourner la carte");
+  btn.onclick = () => {
+    btn.remove();
+    stage.append(el("p","trad","🇪🇸 " + w.es + "<br>🔵 " + w.ca));
+    if(w.ex) stage.append(el("p","ex","« " + w.ex + " »"));
+    const row = el("div","row");
+    const no = el("button","btn no","😕 À revoir");
+    const ok = el("button","btn ok","😊 Je sais");
+    no.onclick = () => { bad++; pool.push(w); next(); };
+    ok.onclick = () => { good++; next(); };
+    row.append(no, ok);
+    stage.append(row);
+  };
+  stage.append(btn);
+}
+
+/* --- lettres manquantes --- */
+function lettres(w){
+  const word = w.q;
+  const letters = [...word];
+  const idxs = letters.map((ch,i)=>({ch,i})).filter(o=>/[a-zà-öø-ÿœ]/i.test(o.ch)).map(o=>o.i);
+  const nbHoles = Math.max(1, Math.round(idxs.length * .4));
+  const holes = new Set(shuffle(idxs).slice(0, nbHoles));
+
+  stage.append(el("span","badge",CATS[w.c]));
+  stage.append(el("p","trad","🇪🇸 " + w.es + " &nbsp;·&nbsp; 🔵 " + w.ca));
+  const boxes = el("div","boxes");
+  const inputs = [];
+  letters.forEach((ch,i)=>{
+    if(ch === " "){ boxes.append(el("span","sp","")); return; }
+    if(holes.has(i)){
+      const inp = document.createElement("input");
+      inp.maxLength = 1; inp.dataset.ok = ch; inp.autocapitalize = "off"; inp.spellcheck = false;
+      inp.oninput = () => { if(inp.value){ const n = inputs[inputs.indexOf(inp)+1]; if(n) n.focus(); } };
+      inp.onkeydown = e => {
+        if(e.key === "Enter") check();
+        if(e.key === "Backspace" && !inp.value){ const p = inputs[inputs.indexOf(inp)-1]; if(p) p.focus(); }
+      };
+      inputs.push(inp); boxes.append(inp);
+    } else {
+      boxes.append(el("span","fix",ch));
+    }
+  });
+  stage.append(boxes);
+
+  const row = el("div","row");
+  const sb = soundBtn(word);
+  const verif = el("button","btn","Vérifier");
+  const indice = el("button","btn grey","💡 Indice");
+  row.append(sb, indice, verif);
+  stage.append(row);
+  const fb = el("p","fb","");
+  fb.style.display = "none";
+  stage.append(fb);
+
+  indice.onclick = () => {
+    const empty = inputs.filter(i => strip(i.value) !== strip(i.dataset.ok));
+    if(empty.length){ empty[0].value = empty[0].dataset.ok; empty[0].focus(); }
+  };
+  function check(){
+    const allOk = inputs.every(i => strip(i.value) === strip(i.dataset.ok));
+    const perfect = inputs.every(i => i.value.toLowerCase() === i.dataset.ok.toLowerCase());
+    inputs.forEach(i => {
+      const ok = i.value.toLowerCase() === i.dataset.ok.toLowerCase();
+      i.style.borderColor = ok ? "var(--ok)" : "var(--no)";
+      i.style.background  = ok ? "var(--ok-soft)" : "var(--no-soft)";
+    });
+    fb.style.display = "block";
+    if(perfect){
+      good++; fb.className = "fb good"; fb.textContent = "✅ Bravo ! " + word;
+      say(word);
+    } else if(allOk){
+      fb.className = "fb bad"; fb.textContent = "⚠️ Attention aux accents : " + word;
+      bad++;
+    } else {
+      bad++; fb.className = "fb bad"; fb.textContent = "❌ La réponse était : " + word;
+    }
+    verif.remove(); indice.remove();
+    const nx = el("button","btn","Suivant →");
+    nx.onclick = next; row.append(nx); nx.focus();
+    refreshBar();
+  }
+  verif.onclick = check;
+  if(inputs[0]) inputs[0].focus();
+}
+
+/* --- dictée --- */
+function ecoute(w){
+  const word = w.q;
+  stage.append(el("span","badge",CATS[w.c]));
+  stage.append(el("p","ex","Écoutez et écrivez le mot."));
+  const sb = soundBtn(word, true);
+  stage.append(sb);
+  const inp = document.createElement("input");
+  inp.className = "typed"; inp.placeholder = "écrivez ici…"; inp.spellcheck = false;
+  inp.onkeydown = e => { if(e.key === "Enter") check(); };
+  stage.append(inp);
+  const row = el("div","row");
+  const aide = el("button","btn grey","💡 Traduction");
+  const verif = el("button","btn","Vérifier");
+  row.append(aide, verif);
+  stage.append(row);
+  const fb = el("p","fb",""); fb.style.display = "none"; stage.append(fb);
+
+  aide.onclick = () => { aide.textContent = "🇪🇸 " + w.es + " · 🔵 " + w.ca; };
+  function check(){
+    fb.style.display = "block";
+    if(exact(inp.value) === exact(word)){
+      good++; fb.className = "fb good"; fb.textContent = "✅ Parfait ! " + word;
+    } else if(strip(inp.value) === strip(word)){
+      bad++; fb.className = "fb bad"; fb.textContent = "⚠️ Presque ! Attention aux accents : " + word;
+    } else {
+      bad++; fb.className = "fb bad"; fb.textContent = "❌ On écrit : " + word;
+    }
+    verif.remove(); aide.remove();
+    const nx = el("button","btn","Suivant →");
+    nx.onclick = next; row.append(nx); nx.focus();
+    refreshBar();
+  }
+  verif.onclick = check;
+  setTimeout(()=>say(word), 350);
+  inp.focus();
+}
+
+/* ---------- commandes ---------- */
+const catsBox = document.getElementById("cats");
+Object.entries(CATS).forEach(([k,label])=>{
+  const b = el("button","chip on",label);
+  b.onclick = () => {
+    if(active.has(k)) active.delete(k); else active.add(k);
+    b.classList.toggle("on");
+    build();
+  };
+  catsBox.append(b);
+});
+const toutes = el("button","chip","✨ Tout");
+toutes.onclick = () => {
+  active = new Set(Object.keys(CATS));
+  [...catsBox.children].forEach(c => { if(c !== toutes) c.classList.add("on"); });
+  build();
+};
+catsBox.append(toutes);
+
+document.querySelectorAll(".tab").forEach(t=>{
+  t.onclick = () => {
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));
+    t.classList.add("on");
+    mode = t.dataset.mode;
+    build();
+  };
+});
+document.getElementById("shuffle").onclick = build;
+document.getElementById("reset").onclick = build;
+
+build();
+</script>
+</body>
+</html>
