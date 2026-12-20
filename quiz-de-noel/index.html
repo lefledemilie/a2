@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz de Noël — A2</title>
+<style>
+  :root{
+    --nuit:#13123a;
+    --or:#f0c04a;
+    --rouge:#e2404f;
+    --bleu:#2b6fd4;
+    --jaune:#e9a423;
+    --vert:#2aa05f;
+    --creme:#f7f4ec;
+    --ombre:0 14px 40px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(165deg,#15133f 0%,#241a5c 45%,#10102e 100%);
+    background-attachment:fixed;color:var(--creme);min-height:100vh;line-height:1.5;
+  }
+  .neige{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .flocon{position:absolute;top:-5%;color:#fff;animation:tombe linear infinite}
+  @keyframes tombe{to{transform:translateY(110vh) rotate(260deg)}}
+  .wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:18px 16px 50px}
+
+  .kicker{letter-spacing:.22em;text-transform:uppercase;font-size:.72rem;color:var(--or);font-weight:800}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.9rem,6vw,3rem);margin:.25em 0 .15em;line-height:1.08}
+  h1 .deco{color:var(--or)}
+  .sous{color:#c9c7e6;margin:0 auto;max-width:36em}
+  header.hero{text-align:center;padding:22px 8px 6px}
+
+  .carte{
+    background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035));
+    border:1px solid rgba(240,192,74,.28);border-radius:20px;padding:24px;margin:16px 0;box-shadow:var(--ombre);
+  }
+  .centre{text-align:center}
+
+  button{font:inherit;cursor:pointer}
+  .btn{background:var(--rouge);color:#fff;border:none;border-radius:999px;padding:15px 32px;
+    font-weight:800;font-size:1.05rem;box-shadow:0 6px 20px rgba(226,64,79,.35);transition:transform .1s,filter .12s}
+  .btn:hover{filter:brightness(1.09)}
+  .btn:active{transform:translateY(2px)}
+  .btn.or{background:var(--or);color:#2a1d02;box-shadow:0 6px 20px rgba(240,192,74,.3)}
+  .btn.fantome{background:transparent;border:1px solid rgba(247,244,236,.35);color:var(--creme);box-shadow:none}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  /* --- écran de réglages --- */
+  .choix-mode{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+  .mode{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18);border-radius:16px;
+    padding:18px 14px;color:var(--creme);text-align:center;transition:.15s}
+  .mode:hover{border-color:rgba(240,192,74,.6)}
+  .mode.actif{border-color:var(--or);background:rgba(240,192,74,.16)}
+  .mode .gros-emo{font-size:2rem;display:block;margin-bottom:4px}
+  .mode small{display:block;color:#b9b7d8;font-weight:400;font-size:.85rem;margin-top:2px}
+
+  .equipes{display:grid;gap:10px;margin:4px 0 6px}
+  .equipe-ligne{display:flex;align-items:center;gap:10px}
+  .equipe-ligne .pastille{width:14px;height:14px;border-radius:50%;flex:none}
+  .equipes input{flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);
+    border-radius:10px;padding:11px 14px;color:var(--creme);font-size:1rem}
+  .equipes input:focus{outline:2px solid var(--or);outline-offset:1px}
+  .compteur{display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0 14px}
+  .compteur button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);
+    background:rgba(255,255,255,.08);color:var(--creme);font-size:1.2rem;font-weight:800;line-height:1}
+  .compteur span{min-width:7.5em;text-align:center;color:#c9c7e6;font-size:.95rem}
+
+  .manches{display:grid;gap:9px;margin:14px 0 4px;text-align:left}
+  .manche-case{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 14px;cursor:pointer;transition:.15s}
+  .manche-case:hover{border-color:rgba(240,192,74,.5)}
+  .manche-case input{width:20px;height:20px;accent-color:var(--or);flex:none}
+  .manche-case .ico{font-size:1.3rem}
+  .manche-case .txt{flex:1;font-size:.96rem}
+  .manche-case .nb{color:var(--or);font-weight:800;font-size:.85rem;white-space:nowrap}
+
+  /* --- jeu --- */
+  .hud{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.85rem;color:#b9b7d8;margin-bottom:8px;flex-wrap:wrap}
+  .hud .manche-nom{font-weight:700;color:var(--creme)}
+  .pill{background:rgba(240,192,74,.14);border:1px solid rgba(240,192,74,.4);color:var(--or);
+    border-radius:999px;padding:5px 13px;font-weight:800;white-space:nowrap}
+  .pill.tour{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:var(--creme)}
+
+  .chrono-ligne{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+  .chrono-rond{width:54px;height:54px;border-radius:50%;background:var(--or);color:#2a1d02;
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.4rem;flex:none;
+    box-shadow:0 4px 14px rgba(240,192,74,.35)}
+  .chrono-rond.urgent{background:var(--rouge);color:#fff;animation:pulse .6s infinite}
+  @keyframes pulse{50%{transform:scale(1.08)}}
+  .chrono-barre{flex:1;height:12px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
+  .chrono-barre > i{display:block;height:100%;background:linear-gradient(90deg,var(--or),#f8e3a8);width:100%}
+
+  .contexte{background:rgba(0,0,0,.25);border-left:3px solid var(--or);border-radius:0 10px 10px 0;
+    padding:12px 15px;margin:0 0 14px;font-size:.98rem;color:#dedcf2}
+  .question{font-family:Georgia,serif;font-size:clamp(1.25rem,3.6vw,1.75rem);text-align:center;
+    margin:4px 0 20px;font-weight:700}
+  .question .trou{color:var(--or);letter-spacing:.08em}
+  .emoji-geant{font-size:clamp(3.5rem,13vw,5.5rem);text-align:center;display:block;margin:0 0 14px;line-height:1}
+
+  .tuiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tuiles.une-colonne{grid-template-columns:1fr}
+  .tuile{display:flex;align-items:center;gap:12px;border:none;border-radius:14px;padding:18px 18px;
+    color:#fff;font-weight:800;font-size:1.05rem;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.25);
+    transition:transform .1s,filter .12s,opacity .2s}
+  .tuile:hover:not(:disabled){filter:brightness(1.1)}
+  .tuile:active:not(:disabled){transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+  .tuile .forme{font-size:1.25rem;flex:none;opacity:.95}
+  .t0{background:var(--rouge)} .t1{background:var(--bleu)} .t2{background:var(--jaune);color:#2a1d02} .t3{background:var(--vert)}
+  .tuile.efface{opacity:.28}
+  .tuile.gagnante{outline:4px solid #fff;outline-offset:-4px}
+
+  .saisie-zone{display:flex;gap:10px;flex-wrap:wrap}
+  .saisie-zone input{flex:1 1 240px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);
+    border-radius:12px;padding:15px 16px;color:var(--creme);font-size:1.1rem}
+  .saisie-zone input:focus{outline:2px solid var(--or);outline-offset:1px}
+
+  .mots{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;justify-content:center}
+  .mot{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:var(--creme);
+    border-radius:10px;padding:11px 15px;font-size:1.02rem;font-weight:600}
+  .mot:hover:not(:disabled){border-color:var(--or)}
+  .mot.pris{opacity:.22;cursor:default}
+  .mot.secoue{animation:secousse .35s;background:rgba(226,64,79,.4)}
+  @keyframes secousse{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .phrase-zone{min-height:56px;background:rgba(0,0,0,.28);border:1px dashed rgba(240,192,74,.45);
+    border-radius:12px;padding:13px 15px;margin-bottom:14px;font-size:1.1rem;text-align:center}
+  .phrase-zone:empty::before{content:"Clique sur les mots dans le bon ordre…";color:#8d8bb0;font-style:italic;font-size:.92rem}
+
+  .feedback{margin-top:18px;padding:16px;border-radius:14px;font-size:1rem;text-align:center}
+  .feedback.ok{background:rgba(42,160,95,.22);border:1px solid var(--vert)}
+  .feedback.ko{background:rgba(226,64,79,.2);border:1px solid var(--rouge)}
+  .feedback .verdict{font-family:Georgia,serif;font-size:1.5rem;display:block;margin-bottom:4px}
+  .feedback .gain{color:var(--or);font-weight:800}
+  .feedback b{color:var(--or)}
+  .pied{display:flex;justify-content:center;margin-top:18px}
+
+  /* --- classement / podium --- */
+  .classement{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:9px}
+  .classement li{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);
+    border-radius:12px;padding:13px 16px;font-size:1.02rem;font-weight:700}
+  .classement .rang{color:var(--or);min-width:1.6em;font-size:1.1rem}
+  .classement .pastille{width:12px;height:12px;border-radius:50%;flex:none}
+  .classement .nom{flex:1}
+  .classement .pts{color:var(--or)}
+  .classement li.premier{background:rgba(240,192,74,.18);border:1px solid rgba(240,192,74,.5)}
+  .gros-score{font-family:Georgia,serif;font-size:3.4rem;color:var(--or);margin:.08em 0;line-height:1}
+  .medaille{font-size:3.6rem;line-height:1;margin-bottom:2px}
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:22px 0 6px}
+  .marche{background:rgba(255,255,255,.12);border-radius:12px 12px 0 0;padding:10px 8px 12px;
+    text-align:center;min-width:92px;border:1px solid rgba(255,255,255,.18);border-bottom:none}
+  .marche.p1{height:132px;background:rgba(240,192,74,.25);border-color:rgba(240,192,74,.6)}
+  .marche.p2{height:104px}
+  .marche.p3{height:84px}
+  .marche .m-nom{font-weight:800;font-size:.92rem;margin-top:4px}
+  .marche .m-pts{color:var(--or);font-size:.85rem;font-weight:700}
+  .marche .m-emo{font-size:1.6rem;line-height:1}
+  .boutons-fin{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .recap{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:7px;text-align:left}
+  .recap li{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.06);
+    border-radius:10px;padding:10px 14px;font-size:.93rem}
+  .recap .pts{color:var(--or);font-weight:700}
+
+  .son{position:fixed;right:14px;top:14px;z-index:3;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);
+    color:var(--creme);border-radius:999px;width:40px;height:40px;font-size:1.05rem;line-height:1}
+  footer{text-align:center;color:#8d8bb0;font-size:.8rem;margin-top:24px}
+
+  @media (max-width:520px){
+    .carte{padding:18px 15px}
+    .choix-mode{grid-template-columns:1fr}
+    .tuiles{grid-template-columns:1fr}
+    .marche{min-width:74px}
+  }
+</style>
+</head>
+<body>
+<div class="neige" id="neige" aria-hidden="true"></div>
+<button class="son" id="btnSon" title="Son">🔊</button>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="kicker">Niveau A2 · Français</div>
+    <h1><span class="deco">✦</span> Quiz de Noël <span class="deco">✦</span></h1>
+    <p class="sous">Réponds vite : plus tu es rapide, plus tu gagnes de points !</p>
+  </header>
+  <main id="app" aria-live="polite"></main>
+  <footer>Joyeuses fêtes ! 🎄</footer>
+</div>
+
+<script>
+/* ===== Décor ===== */
+(function(){
+  const z=document.getElementById('neige'), f=['❄','❅','✦','·','❆'];
+  for(let i=0;i<26;i++){
+    const s=document.createElement('span');
+    s.className='flocon'; s.textContent=f[i%f.length];
+    s.style.left=Math.random()*100+'%';
+    s.style.fontSize=(8+Math.random()*16)+'px';
+    s.style.animationDuration=(9+Math.random()*14)+'s';
+    s.style.animationDelay=(-Math.random()*20)+'s';
+    s.style.opacity=(.15+Math.random()*.4).toFixed(2);
+    z.appendChild(s);
+  }
+})();
+
+/* ===== Son ===== */
+let sonOn = true, ac = null;
+document.getElementById('btnSon').onclick = e => {
+  sonOn = !sonOn; e.currentTarget.textContent = sonOn ? '🔊' : '🔇';
+};
+function bip(freq, dur, vol){
+  if(!sonOn) return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type='sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||.07, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ac.currentTime+dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime+dur);
+  }catch(e){}
+}
+const sonJuste = () => { bip(880,.12); setTimeout(()=>bip(1320,.18),110); };
+const sonFaux  = () => bip(190,.3,.09);
+const sonTic   = () => bip(640,.05,.045);
+
+/* ===== Contenu ===== */
+const MANCHES = [
+  {
+    ico:'🎄', nom:'Le vocabulaire de Noël',
+    consigne:'Regarde l\'image et choisis le bon mot.', type:'qcm', temps:15,
+    items:[
+      {emoji:'🎄', question:'Qu\'est-ce que c\'est ?', options:['le sapin','le jardin','le bouquet','la forêt'], r:0, expl:'On décore <b>le sapin</b> avec des boules et des guirlandes.'},
+      {emoji:'🎁', question:'Qu\'est-ce que c\'est ?', options:['une valise','un cadeau','une carte','une boîte aux lettres'], r:1, expl:'<b>Un cadeau</b> : on l\'offre et on l\'ouvre !'},
+      {emoji:'🔔', question:'Qu\'est-ce que c\'est ?', options:['une cloche','une couronne','une bougie','une casserole'], r:0, expl:'<b>Une cloche</b> sonne : ding, dong !'},
+      {emoji:'🧦', question:'Qu\'est-ce que c\'est ?', options:['un gant','une écharpe','une chaussette','un bonnet'], r:2, expl:'<b>Une chaussette</b> : dans certains pays, on la suspend à la cheminée.'},
+      {emoji:'⭐', question:'Qu\'est-ce que c\'est ?', options:['une étoile','un flocon','une lumière','un soleil'], r:0, expl:'<b>Une étoile</b> brille en haut du sapin.'},
+      {emoji:'🕯️', question:'Qu\'est-ce que c\'est ?', options:['une allumette','une bougie','une lampe','un crayon'], r:1, expl:'On allume <b>une bougie</b> sur la table du réveillon.'},
+      {emoji:'🛷', question:'Qu\'est-ce que c\'est ?', options:['un traîneau','un camion','un vélo','un bateau'], r:0, expl:'Le Père Noël voyage en <b>traîneau</b>.'},
+      {emoji:'🍫', question:'Qu\'est-ce qu\'on trouve dans le calendrier de l\'Avent ?', options:['du fromage','du chocolat','du pain','de la salade'], r:1, expl:'Chaque matin de décembre, on ouvre une case et on mange <b>du chocolat</b>.'}
+    ]
+  },
+  {
+    ico:'🇫🇷', nom:'Vrai ou faux ? Les traditions',
+    consigne:'Les traditions de Noël en France : vrai ou faux ?', type:'qcm', temps:15, vf:true,
+    items:[
+      {question:'Le réveillon de Noël, c\'est le soir du 24 décembre.', options:['Vrai','Faux'], r:0, expl:'Vrai. Le <b>réveillon</b> est le grand repas du soir du 24 décembre, souvent en famille.'},
+      {question:'La bûche de Noël est un plat salé avec du poisson.', options:['Vrai','Faux'], r:1, expl:'Faux ! <b>La bûche</b> est un dessert en forme de tronc d\'arbre, au chocolat ou aux fruits.'},
+      {question:'Dans l\'est de la France, les enfants fêtent la Saint-Nicolas le 6 décembre.', options:['Vrai','Faux'], r:0, expl:'Vrai. <b>Saint Nicolas</b> apporte des friandises et du pain d\'épices aux enfants sages.'},
+      {question:'Strasbourg est célèbre pour son grand marché de Noël.', options:['Vrai','Faux'], r:0, expl:'Vrai. Son marché est très ancien et la ville s\'appelle « capitale de Noël ».'},
+      {question:'En Provence, on sert treize desserts à la fin du repas.', options:['Vrai','Faux'], r:0, expl:'Vrai. <b>Les treize desserts</b> : fruits secs, nougats, fruits frais…'},
+      {question:'On mange la galette des rois le 24 décembre.', options:['Vrai','Faux'], r:1, expl:'Faux ! On mange <b>la galette des rois</b> en janvier, pour l\'Épiphanie. Qui trouve la fève devient roi ou reine.'},
+      {question:'Beaucoup d\'enfants mettent leurs chaussures au pied du sapin.', options:['Vrai','Faux'], r:0, expl:'Vrai. Le matin du 25, les cadeaux sont à côté des chaussures.'},
+      {question:'En France, on décore le sapin au mois de mars.', options:['Vrai','Faux'], r:1, expl:'Faux ! On décore le sapin début <b>décembre</b>, souvent le premier week-end.'}
+    ]
+  },
+  {
+    ico:'✍️', nom:'Le réveillon de Lucie (passé composé)',
+    consigne:'Lucie raconte sa soirée. Complète avec le passé composé.', type:'qcm', temps:20,
+    contexte:'Lucie, 15 ans, raconte le 24 décembre chez ses grands-parents.',
+    items:[
+      {question:'Le 24 décembre, je ___ chez mes grands-parents à six heures.', options:['ai arrivé','suis arrivée','suis arrivé','ai arrivée'], r:1, expl:'<b>Arriver</b> se conjugue avec <b>être</b> : je suis arrivé<b>e</b> (Lucie est une fille → accord avec -e).'},
+      {question:'Ma grand-mère ___ une dinde et une bûche au chocolat.', options:['a préparé','est préparée','a prépare','est préparé'], r:0, expl:'<b>Préparer</b> → avoir + participe en <b>-é</b> : elle a préparé.'},
+      {question:'Nous ___ vers huit heures et demie.', options:['sommes mangés','avons mangé','avons mangés','sommes mangé'], r:1, expl:'Avec <b>avoir</b>, pas d\'accord avec le sujet : nous avons mangé.'},
+      {question:'Mon petit frère ___ le Père Noël par la fenêtre !', options:['a vu','a voyé','est vu','a vi'], r:0, expl:'<b>Voir</b> → participe irrégulier : <b>vu</b>.'},
+      {question:'À minuit, nous ___ les cadeaux.', options:['avons ouvri','avons ouvert','sommes ouverts','avons ouvré'], r:1, expl:'<b>Ouvrir</b> → participe irrégulier : <b>ouvert</b>.'},
+      {question:'Moi, je ___ un livre et un pull rouge.', options:['ai reçu','ai recevu','suis reçue','ai reçoit'], r:0, expl:'<b>Recevoir</b> → participe irrégulier : <b>reçu</b>.'},
+      {question:'Après, tout le monde ___ se coucher.', options:['a allé','est allé','est allés','a allés'], r:1, expl:'<b>Aller</b> + être. « Tout le monde » est singulier → est allé.'},
+      {question:'Mais mon frère ___ devant la télé jusqu\'à deux heures du matin.', options:['a resté','est resté','est restés','a restés'], r:1, expl:'<b>Rester</b> se conjugue avec <b>être</b> : il est resté.'}
+    ]
+  },
+  {
+    ico:'🛒', nom:'Les courses du réveillon (du, de la, des…)',
+    consigne:'Au supermarché, le 23 décembre. Choisis : du, de la, de l\', des ou de.', type:'qcm', temps:15,
+    items:[
+      {question:'Pour le réveillon, j\'achète ___ saumon.', options:['du','de la','des','de l\''], r:0, expl:'<b>Le</b> saumon → masculin singulier → <b>du</b> saumon.'},
+      {question:'Je prends aussi ___ huîtres.', options:['de l\'','des','de la','du'], r:1, expl:'Pluriel → <b>des</b> huîtres.'},
+      {question:'Il faut ___ crème pour la bûche.', options:['du','de la','des','de l\''], r:1, expl:'<b>La</b> crème → féminin singulier → <b>de la</b> crème.'},
+      {question:'On achète ___ eau minérale.', options:['du','de la','de l\'','des'], r:2, expl:'Devant une voyelle → <b>de l\'</b>eau.'},
+      {question:'Ma cousine est végétarienne : elle ne mange pas ___ viande.', options:['de la','de','des','du'], r:1, expl:'À la forme <b>négative</b>, le partitif devient <b>de</b> : pas de viande.'},
+      {question:'Zut, il n\'y a plus ___ pain !', options:['du','de','le','des'], r:1, expl:'<b>Ne… plus</b> est une négation → plus <b>de</b> pain.'},
+      {question:'Tu veux ___ chocolat chaud ?', options:['du','de la','de','de l\''], r:0, expl:'<b>Le</b> chocolat → <b>du</b> chocolat.'},
+      {question:'Nous avons acheté beaucoup ___ cadeaux cette année.', options:['des','de','du','de la'], r:1, expl:'Après une quantité (<b>beaucoup</b>, un peu, trop…) → <b>de</b>.'}
+    ]
+  },
+  {
+    ico:'🔎', nom:'Les devinettes',
+    consigne:'Lis la devinette et écris la réponse. L\'article n\'est pas obligatoire.', type:'saisie', temps:30,
+    items:[
+      {question:'Je suis un arbre vert. En décembre, on me met dans le salon et on me décore. Qui suis-je ?', reponses:['sapin','le sapin','un sapin','sapin de noel','le sapin de noel'], aff:'le sapin'},
+      {question:'Je suis un dessert en forme de tronc d\'arbre. Qui suis-je ?', reponses:['buche','la buche','une buche','buche de noel','la buche de noel'], aff:'la bûche (de Noël)'},
+      {question:'Je tombe du ciel en hiver. Je suis blanche et froide. Qui suis-je ?', reponses:['neige','la neige'], aff:'la neige'},
+      {question:'J\'ai une grande barbe blanche et un manteau rouge. J\'arrive dans la nuit du 24 décembre. Qui suis-je ?', reponses:['pere noel','le pere noel','papa noel'], aff:'le Père Noël'},
+      {question:'Je suis un gâteau rond avec une fève à l\'intérieur. On me mange en janvier. Qui suis-je ?', reponses:['galette','la galette','galette des rois','la galette des rois','une galette'], aff:'la galette des rois'},
+      {question:'Je suis une petite boîte dans un papier coloré. On m\'ouvre avec un grand sourire. Qui suis-je ?', reponses:['cadeau','un cadeau','le cadeau','les cadeaux','cadeaux'], aff:'un cadeau'}
+    ]
+  },
+  {
+    ico:'🧩', nom:'Remets la phrase en ordre',
+    consigne:'Clique sur les mots, un par un, dans le bon ordre.', type:'ordre', temps:40,
+    items:[
+      {phrase:'Nous avons décoré le sapin hier soir'},
+      {phrase:'Je vais offrir un livre à ma sœur'},
+      {phrase:'Qu\'est-ce que tu as reçu pour Noël'},
+      {phrase:'Il n\'y a plus de bûche au chocolat'},
+      {phrase:'Les enfants se sont couchés très tard'}
+    ]
+  }
+];
+
+const FORMES = ['▲','◆','●','■'];
+const COUL_EQ = ['#e2404f','#2b6fd4','#e9a423','#2aa05f'];
+
+/* ===== État ===== */
+let mode='solo', nbEquipes=2, nomsEquipes=['Équipe 1','Équipe 2','Équipe 3','Équipe 4'];
+let manchesChoisies=[0,1,2,3,4,5];
+let joueurs=[];            // {nom, couleur, pts, justes, serie}
+let mi=0, qi=0, qFaites=0, qTotal=0;
+let timer=null, reste=0, tempsQ=0, verrou=false;
+
+const app=document.getElementById('app');
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  .replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
+const mancheCourante = () => MANCHES[manchesChoisies[mi]];
+const joueurCourant = () => joueurs[qFaites % joueurs.length];
+
+/* ===== Écran 1 : réglages ===== */
+function reglages(){
+  if(timer) clearInterval(timer);
+  app.innerHTML = `
+    <section class="carte">
+      <h2 style="font-family:Georgia,serif;margin:0 0 2px;text-align:center">Comment jouez-vous ?</h2>
+      <div class="choix-mode">
+        <button class="mode ${mode==='solo'?'actif':''}" onclick="setMode('solo')">
+          <span class="gros-emo">🙋</span>Solo<small>un seul joueur</small>
+        </button>
+        <button class="mode ${mode==='equipes'?'actif':''}" onclick="setMode('equipes')">
+          <span class="gros-emo">👥</span>Par équipes<small>chacun son tour</small>
+        </button>
+      </div>
+      <div id="zoneEquipes"></div>
+      <h3 style="font-family:Georgia,serif;margin:22px 0 0;font-size:1.1rem">Choisis tes manches</h3>
+      <div class="manches">
+        ${MANCHES.map((m,i)=>`
+          <label class="manche-case">
+            <input type="checkbox" data-i="${i}" ${manchesChoisies.includes(i)?'checked':''} onchange="majManches()">
+            <span class="ico">${m.ico}</span>
+            <span class="txt">${m.nom}</span>
+            <span class="nb">${m.items.length} q.</span>
+          </label>`).join('')}
+      </div>
+      <p class="centre" style="margin:22px 0 0">
+        <button class="btn" id="btnGo" onclick="lancer()">Commencer →</button>
+      </p>
+    </section>`;
+  dessineEquipes();
+  majManches();
+}
+function setMode(m){ mode=m; reglages(); }
+
+function dessineEquipes(){
+  const z=document.getElementById('zoneEquipes');
+  if(mode!=='equipes'){ z.innerHTML=''; return; }
+  z.innerHTML = `
+    <div class="compteur">
+      <button onclick="chgNb(-1)">−</button>
+      <span>${nbEquipes} équipes</span>
+      <button onclick="chgNb(1)">+</button>
+    </div>
+    <div class="equipes">
+      ${Array.from({length:nbEquipes},(_,i)=>`
+        <div class="equipe-ligne">
+          <span class="pastille" style="background:${COUL_EQ[i]}"></span>
+          <input type="text" value="${nomsEquipes[i].replace(/"/g,'&quot;')}" maxlength="22"
+                 oninput="nomsEquipes[${i}]=this.value" placeholder="Nom de l'équipe ${i+1}">
+        </div>`).join('')}
+    </div>`;
+}
+function chgNb(d){ nbEquipes=Math.min(4,Math.max(2,nbEquipes+d)); dessineEquipes(); }
+
+function majManches(){
+  manchesChoisies = [...document.querySelectorAll('.manche-case input:checked')].map(c=>+c.dataset.i);
+  const b=document.getElementById('btnGo');
+  if(b){
+    b.disabled = manchesChoisies.length===0;
+    const n = manchesChoisies.reduce((s,i)=>s+MANCHES[i].items.length,0);
+    b.textContent = manchesChoisies.length ? `Commencer (${n} questions) →` : 'Choisis au moins une manche';
+  }
+}
+
+function lancer(){
+  if(!manchesChoisies.length) return;
+  joueurs = mode==='solo'
+    ? [{nom:'Toi', couleur:COUL_EQ[0], pts:0, justes:0, serie:0}]
+    : Array.from({length:nbEquipes},(_,i)=>({nom:(nomsEquipes[i]||'Équipe '+(i+1)).trim()||'Équipe '+(i+1), couleur:COUL_EQ[i], pts:0, justes:0, serie:0}));
+  qTotal = manchesChoisies.reduce((s,i)=>s+MANCHES[i].items.length,0);
+  mi=0; qi=0; qFaites=0;
+  question();
+}
+
+/* ===== Écran 2 : question ===== */
+function question(){
+  const m=mancheCourante(), it=m.items[qi];
+  verrou=false; tempsQ=m.temps; reste=m.temps;
+  const j = joueurCourant();
+
+  let corps='';
+  if(m.contexte && qi===0) corps += `<p class="contexte">${m.contexte}</p>`;
+  if(it.emoji) corps += `<span class="emoji-geant">${it.emoji}</span>`;
+  corps += `<p class="question">${it.question.replace('___','<span class="trou">______</span>')}</p>`;
+
+  if(m.type==='qcm'){
+    corps += `<div class="tuiles ${m.vf?'':''}" id="tuiles">${
+      it.options.map((o,i)=>`<button class="tuile t${i}" data-i="${i}"><span class="forme">${FORMES[i]}</span>${o}</button>`).join('')}</div>`;
+  } else if(m.type==='saisie'){
+    corps += `<div class="saisie-zone"><input id="champ" type="text" autocomplete="off" placeholder="Écris ta réponse…" enterkeyhint="done"><button class="btn or" id="valider">Valider</button></div>`;
+  } else {
+    corps += `<div class="phrase-zone" id="zone"></div><div class="mots" id="mots"></div>`;
+  }
+
+  app.innerHTML = `
+    <section class="carte">
+      <div class="hud">
+        <span class="manche-nom">${m.ico} ${m.nom}</span>
+        <span>Question ${qFaites+1} / ${qTotal}</span>
+        ${joueurs.length>1
+          ? `<span class="pill tour">🎯 À ${j.nom}</span>`
+          : `<span class="pill">⭐ ${j.pts} pts</span>`}
+      </div>
+      <p class="consigne" style="color:#b9b7d8;font-style:italic;font-size:.92rem;margin:0 0 4px">${m.consigne}</p>
+      <div class="chrono-ligne">
+        <div class="chrono-rond" id="chrono">${reste}</div>
+        <div class="chrono-barre"><i id="barre"></i></div>
+      </div>
+      ${corps}
+      <div id="apres"></div>
+    </section>`;
+
+  if(m.type==='qcm') brancherQcm(it);
+  if(m.type==='saisie') brancherSaisie(it);
+  if(m.type==='ordre') brancherOrdre(it);
+  demarrerChrono();
+}
+
+function demarrerChrono(){
+  if(timer) clearInterval(timer);
+  const rond=document.getElementById('chrono'), barre=document.getElementById('barre');
+  barre.style.width='100%';
+  timer = setInterval(()=>{
+    reste--;
+    if(rond) rond.textContent = Math.max(0,reste);
+    if(barre) barre.style.width = Math.max(0,(reste/tempsQ*100))+'%';
+    if(reste<=5 && reste>0){ rond && rond.classList.add('urgent'); sonTic(); }
+    if(reste<=0){ clearInterval(timer); tempsEcoule(); }
+  },1000);
+}
+
+function pointsGagnes(){
+  // 1000 points si réponse immédiate, 500 au dernier moment (comme un quiz à la Kahoot)
+  const part = Math.max(0, reste) / tempsQ;
+  let p = Math.round((500 + 500*part)/10)*10;
+  const j = joueurCourant();
+  if(j.serie >= 1) p += Math.min(300, j.serie*100); // bonus série
+  return p;
+}
+
+function brancherQcm(it){
+  document.querySelectorAll('#tuiles .tuile').forEach(b=>{
+    b.onclick = () => {
+      if(verrou) return;
+      const i=+b.dataset.i, ok = i===it.r;
+      document.querySelectorAll('#tuiles .tuile').forEach((x,k)=>{
+        x.disabled=true;
+        if(k===it.r) x.classList.add('gagnante'); else x.classList.add('efface');
+      });
+      repondre(ok, it.expl);
+    };
+  });
+}
+
+function brancherSaisie(it){
+  const champ=document.getElementById('champ'), bv=document.getElementById('valider');
+  const go=()=>{
+    if(verrou) return;
+    const v=norm(champ.value);
+    if(!v) return;
+    const ok = it.reponses.some(r=>norm(r)===v);
+    champ.disabled=true; bv.disabled=true;
+    repondre(ok, ok ? `C\'est bien <b>${it.aff}</b>.` : `La réponse était : <b>${it.aff}</b>.`);
+  };
+  bv.onclick=go;
+  champ.onkeydown=e=>{ if(e.key==='Enter') go(); };
+  champ.focus();
+}
+
+function brancherOrdre(it){
+  const mots=it.phrase.split(' ');
+  const melange=mots.map((m,i)=>({m,i})).sort(()=>Math.random()-.5);
+  const zone=document.getElementById('zone'), bac=document.getElementById('mots');
+  let attendu=0, erreur=false;
+  melange.forEach(o=>{
+    const b=document.createElement('button');
+    b.className='mot'; b.textContent=o.m;
+    b.onclick=()=>{
+      if(verrou) return;
+      if(o.i===attendu){
+        b.classList.add('pris'); b.disabled=true;
+        zone.textContent = (zone.textContent? zone.textContent+' ':'') + o.m;
+        attendu++;
+        if(attendu===mots.length){
+          bac.querySelectorAll('.mot').forEach(x=>x.disabled=true);
+          repondre(!erreur, erreur
+            ? `La phrase correcte : <b>${it.phrase}.</b> Il y a eu au moins une erreur, donc pas de points.`
+            : `Parfait : <b>${it.phrase}.</b>`);
+        }
+      } else {
+        erreur=true; sonFaux();
+        b.classList.add('secoue'); setTimeout(()=>b.classList.remove('secoue'),360);
+      }
+    };
+    bac.appendChild(b);
+  });
+}
+
+function tempsEcoule(){
+  if(verrou) return;
+  const m=mancheCourante(), it=m.items[qi];
+  document.querySelectorAll('#tuiles .tuile').forEach((x,k)=>{
+    x.disabled=true; if(k===it.r) x.classList.add('gagnante'); else x.classList.add('efface');
+  });
+  const c=document.getElementById('champ'); if(c) c.disabled=true;
+  const v=document.getElementById('valider'); if(v) v.disabled=true;
+  document.querySelectorAll('#mots .mot').forEach(x=>x.disabled=true);
+  const bonne = it.aff ? `La réponse était : <b>${it.aff}</b>.`
+              : it.phrase ? `La phrase correcte : <b>${it.phrase}.</b>`
+              : (it.expl||'');
+  repondre(false, '⏰ Temps écoulé ! ' + bonne, true);
+}
+
+function repondre(ok, expl, horsTemps){
+  verrou=true;
+  if(timer) clearInterval(timer);
+  const j=joueurCourant();
+  let gain=0;
+  if(ok){ gain=pointsGagnes(); j.pts+=gain; j.justes++; j.serie++; sonJuste(); }
+  else { j.serie=0; if(!horsTemps) sonFaux(); }
+  qFaites++;
+
+  const dernier = qi === mancheCourante().items.length-1;
+  document.getElementById('apres').innerHTML = `
+    <div class="feedback ${ok?'ok':'ko'}">
+      <span class="verdict">${ok?'✅ Bravo !':'❌ Pas tout à fait.'}</span>
+      ${ok?`<span class="gain">+${gain} points${j.serie>1?` · série de ${j.serie} 🔥`:''}</span><br>`:''}
+      ${expl||''}
+    </div>
+    <div class="pied"><button class="btn or" onclick="${dernier?'finManche()':'suivante()'}">
+      ${dernier?'Voir le classement →':'Question suivante →'}</button></div>`;
+}
+
+function suivante(){ qi++; question(); }
+
+/* ===== Écran 3 : classement ===== */
+function finManche(){
+  const dernier = mi === manchesChoisies.length-1;
+  const tri=[...joueurs].sort((a,b)=>b.pts-a.pts);
+  app.innerHTML = `
+    <section class="carte centre">
+      <p class="medaille">📊</p>
+      <div class="kicker">Manche ${mi+1} / ${manchesChoisies.length} terminée</div>
+      <h2 style="font-family:Georgia,serif;margin:.15em 0 0">${mancheCourante().ico} ${mancheCourante().nom}</h2>
+      <ul class="classement">
+        ${tri.map((j,i)=>`<li class="${i===0?'premier':''}">
+            <span class="rang">${i+1}</span>
+            <span class="pastille" style="background:${j.couleur}"></span>
+            <span class="nom">${j.nom}</span>
+            <span class="pts">${j.pts} pts</span>
+          </li>`).join('')}
+      </ul>
+      <p style="margin:24px 0 0"><button class="btn" onclick="${dernier?'final()':'mancheSuivante()'}">
+        ${dernier?'Voir le podium 🏆':'Manche suivante →'}</button></p>
+    </section>`;
+}
+function mancheSuivante(){ mi++; qi=0; question(); }
+
+/* ===== Écran 4 : podium ===== */
+function final(){
+  const tri=[...joueurs].sort((a,b)=>b.pts-a.pts);
+  const emo=['🥇','🥈','🥉','🎖️'];
+  const ordrePodium = [tri[1], tri[0], tri[2]].filter(Boolean);
+  const classes = {0:'p2',1:'p1',2:'p3'};
+
+  let bloc;
+  if(joueurs.length>1){
+    bloc = `
+      <div class="podium">
+        ${ordrePodium.map((j,i)=>`
+          <div class="marche ${classes[i]}">
+            <div class="m-emo">${emo[tri.indexOf(j)]}</div>
+            <div class="m-nom">${j.nom}</div>
+            <div class="m-pts">${j.pts} pts</div>
+          </div>`).join('')}
+      </div>
+      <ul class="classement">
+        ${tri.map((j,i)=>`<li class="${i===0?'premier':''}">
+            <span class="rang">${emo[i]||i+1}</span>
+            <span class="pastille" style="background:${j.couleur}"></span>
+            <span class="nom">${j.nom}</span>
+            <span class="pts">${j.pts} pts · ${j.justes} bonnes réponses</span>
+          </li>`).join('')}
+      </ul>`;
+  } else {
+    const j=joueurs[0], pct=Math.round(j.justes/qTotal*100);
+    const med = pct>=90?'🌟':pct>=75?'🏆':pct>=55?'🎁':'🧦';
+    const titre = pct>=90?'Étoile du sapin':pct>=75?'Champion·ne de Noël':pct>=55?'Beau cadeau !':'Rejoue pour gagner des points';
+    bloc = `
+      <p class="medaille">${med}</p>
+      <div class="kicker">${titre}</div>
+      <p class="gros-score">${j.pts}</p>
+      <p style="color:#c9c7e6;margin:0">points · ${j.justes} / ${qTotal} bonnes réponses (${pct} %)</p>`;
+  }
+
+  app.innerHTML = `
+    <section class="carte centre">
+      <h2 style="font-family:Georgia,serif;margin:0 0 6px">Résultat final</h2>
+      ${bloc}
+      <ul class="recap">
+        ${manchesChoisies.map(i=>`<li><span>${MANCHES[i].ico} ${MANCHES[i].nom}</span><span class="pts">${MANCHES[i].items.length} q.</span></li>`).join('')}
+      </ul>
+      <div class="boutons-fin">
+        <button class="btn" onclick="lancer()">🔁 Rejouer</button>
+        <button class="btn fantome" onclick="reglages()">⚙️ Changer les réglages</button>
+      </div>
+      <p style="margin-top:20px;color:#8d8bb0;font-size:.9rem">Joyeux Noël et bonnes vacances ! 🎄</p>
+    </section>`;
+}
+
+reglages();
+</script>
+</body>
+</html>
